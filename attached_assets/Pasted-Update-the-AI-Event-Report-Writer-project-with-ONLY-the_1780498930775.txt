@@ -1,0 +1,145 @@
+Update the AI Event Report Writer project with ONLY the following enhancements.
+
+IMPORTANT:
+
+* Do NOT modify authentication.
+* Do NOT modify Firebase.
+* Do NOT modify dashboard functionality.
+* Do NOT modify template card UI.
+* Do NOT modify existing report generation logic except where required for these changes.
+* Do NOT remove any existing feature.
+* Keep all current functionality working.
+
+==================================================
+
+1. PROJECT REPORT ENHANCEMENT
+   ==================================================
+
+For the Project Report template:
+
+Add a new form field:
+
+Project Theme
+
+Requirements:
+
+* Display only when "Project Report" template is selected.
+* Make it a required field for Project Report.
+* Store it with the report data.
+* Include it in AI report generation.
+* Include it in PDF export.
+* Include it in Word export.
+
+The generated report should naturally discuss:
+
+* Project Theme
+* Project Objectives
+* Project Scope
+
+along with existing sections:
+
+* Introduction
+* System Design / Architecture
+* Implementation
+* Testing and Results
+* Conclusion and Future Enhancements
+
+==================================================
+2. REPORT EDITOR
+================
+
+Currently reports are generated and downloaded.
+
+Add the ability to edit reports directly inside the website before downloading.
+
+Requirements:
+
+After report generation:
+
+Show a Report Editor.
+
+Users can:
+
+* Edit report title
+* Edit headings
+* Edit report content
+* Add additional paragraphs
+* Correct AI-generated text
+
+Provide:
+
+* Edit Mode
+* Save Changes
+
+The editor should be:
+
+* Clean
+* Professional
+* Responsive
+
+==================================================
+3. EXPORT UPDATED REPORTS
+=========================
+
+After editing:
+
+PDF Export must use the edited version.
+
+Word Export must use the edited version.
+
+Do NOT export the original AI report if edits were made.
+
+Always export the latest saved content.
+
+==================================================
+4. AUTO SAVE
+============
+
+When users edit reports:
+
+Automatically save content locally.
+
+If the page refreshes accidentally:
+
+Restore the latest edited report.
+
+==================================================
+5. REPORT ACTION TOOLBAR
+========================
+
+After report generation display:
+
+[ Edit Report ]
+[ Save Changes ]
+[ Download PDF ]
+[ Download Word ]
+
+Use existing UI styling.
+
+==================================================
+6. COMPATIBILITY
+================
+
+Must work for ALL templates:
+
+* Seminar
+* Webinar
+* Workshop
+* Guest Lecture
+* Symposium
+* Hackathon
+* Cultural Event
+* Sports Event
+* Project Report
+
+==================================================
+7. AFTER IMPLEMENTATION
+=======================
+
+Provide:
+
+1. Files modified.
+2. How report editing works.
+3. How auto-save works.
+4. How edited reports are exported.
+5. Confirmation that all templates support editing.

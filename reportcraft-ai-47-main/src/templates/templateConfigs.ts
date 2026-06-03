@@ -295,17 +295,29 @@ const templateConfigs: Record<EventType, TemplateConfig> = {
   },
   "Project Report": {
     eventType: "Project Report",
-    prompt: "Write in a precise technical documentation style. Focus on system architecture, implementation details, test outcomes, and forward-looking enhancements.",
+    prompt: "Write in a precise technical documentation style. Focus on project theme, system architecture, implementation details, test outcomes, and forward-looking enhancements.",
     sections: [
       {
         id: "introduction",
         heading: "Introduction",
-        build: (d) => generateExpandedIntroduction(d, "Project Report"),
+        build: (d) => {
+          const base = generateExpandedIntroduction(d, "Project Report");
+          const themePart = d.projectTheme?.trim()
+            ? ` The project is built around the theme "${d.projectTheme}", with the primary objectives of ${lower(d.objective) || "developing an effective and robust solution"}. The project scope encompasses ${lower(d.activities) || "the complete development lifecycle from design to deployment"}.`
+            : "";
+          return base + themePart;
+        },
       },
       {
         id: "system-design",
         heading: "System Design / Architecture",
-        build: (d) => generateExpandedObjectives(d, "Project Report"),
+        build: (d) => {
+          const base = generateExpandedObjectives(d, "Project Report");
+          const themePart = d.projectTheme?.trim()
+            ? ` Guided by the theme "${d.projectTheme}", the architectural decisions were crafted to ensure ${lower(d.outcome) || "a scalable, maintainable, and performant system"}.`
+            : "";
+          return base + themePart;
+        },
       },
       {
         id: "implementation",

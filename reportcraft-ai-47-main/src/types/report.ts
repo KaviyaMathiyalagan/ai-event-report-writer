@@ -61,4 +61,5 @@ export interface ReportData {
   technicalEvents?: string; // Symposium
   nonTechnicalEvents?: string; // Symposium
   topicsCovered?: string; // Guest Lecture
+  projectTheme?: string; // Project Report
 }
