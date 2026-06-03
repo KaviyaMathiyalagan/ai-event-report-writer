@@ -14,12 +14,27 @@ export async function exportPdf(r: ReportData) {
     if (y + h > pageH - margin) { doc.addPage(); y = margin; }
   };
 
-  // Institution header: logo + institution name
-  if (r.logo) {
-    try {
-      doc.addImage(r.logo, "PNG", pageW / 2 - 15, y, 30, 30);
-      y += 34;
-    } catch {}
+  // Resolve logos: prefer logos[] array, fall back to single logo
+  const logos = r.logos && r.logos.length > 0
+    ? r.logos
+    : r.logo ? [r.logo] : [];
+
+  // Institution header: logos arranged in a row
+  if (logos.length > 0) {
+    const logoH = 28;
+    const logoW = 28;
+    const gap = 8;
+    const totalW = logos.length * logoW + (logos.length - 1) * gap;
+    let startX = (pageW - totalW) / 2;
+    ensureSpace(logoH + 6);
+    for (const logo of logos) {
+      try {
+        const fmt = logo.startsWith("data:image/png") ? "PNG" : "JPEG";
+        doc.addImage(logo, fmt, startX, y, logoW, logoH);
+        startX += logoW + gap;
+      } catch {}
+    }
+    y += logoH + 6;
   }
 
   doc.setFont("helvetica", "bold");
@@ -30,6 +45,15 @@ export async function exportPdf(r: ReportData) {
     doc.text(line, pageW / 2, y, { align: "center" });
     y += 8;
   });
+
+  // Department (optional)
+  if (r.department && r.department.trim()) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    ensureSpace(7);
+    doc.text(r.department, pageW / 2, y, { align: "center" });
+    y += 6;
+  }
   y += 2;
 
   // Event title
@@ -90,7 +114,8 @@ export async function exportPdf(r: ReportData) {
         const w = 80; const h = 60;
         ensureSpace(h + 6);
         try {
-          doc.addImage(photo, "JPEG", (pageW - w) / 2, y, w, h);
+          const fmt = photo.startsWith("data:image/png") ? "PNG" : "JPEG";
+          doc.addImage(photo, fmt, (pageW - w) / 2, y, w, h);
         } catch {}
         y += h + 6;
       }
@@ -99,12 +124,15 @@ export async function exportPdf(r: ReportData) {
 
   // Footer
   const pages = doc.getNumberOfPages();
+  const footerParts = [r.department?.trim(), formatDate(r.eventDate)].filter(Boolean);
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setFont("helvetica", "italic");
     doc.setFontSize(9);
     doc.setTextColor(120);
-    doc.text(`${r.department} • ${formatDate(r.eventDate)}`, margin, pageH - 10);
+    if (footerParts.length > 0) {
+      doc.text(footerParts.join(" • "), margin, pageH - 10);
+    }
     doc.text(`Page ${i} of ${pages}`, pageW - margin, pageH - 10, { align: "right" });
   }
 

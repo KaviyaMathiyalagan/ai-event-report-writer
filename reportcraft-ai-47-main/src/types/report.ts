@@ -44,7 +44,8 @@ export interface ReportData {
   outcome: string;
   acknowledgement: string;
   conclusion: string;
-  logo?: string; // dataURL
+  logo?: string; // dataURL (legacy single logo)
+  logos?: string[]; // dataURLs (multi-logo support)
   photos: string[]; // dataURLs
   generated: GeneratedReport;
   tone?: ReportTone;

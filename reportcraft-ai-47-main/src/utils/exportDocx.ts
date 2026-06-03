@@ -18,26 +18,47 @@ function imgType(dataUrl: string): "png" | "jpg" {
 export async function exportDocx(r: ReportData) {
   const children: Paragraph[] = [];
 
-  if (r.logo) {
-    try {
+  // Resolve logos: prefer logos[] array, fall back to single logo
+  const logos = r.logos && r.logos.length > 0
+    ? r.logos
+    : r.logo ? [r.logo] : [];
+
+  // Logos row — all logos in a single centered paragraph
+  if (logos.length > 0) {
+    const logoRuns: ImageRun[] = [];
+    for (const logo of logos) {
+      try {
+        logoRuns.push(new ImageRun({
+          type: imgType(logo),
+          data: dataUrlToUint8(logo),
+          transformation: { width: 80, height: 80 },
+          altText: { title: "Institution Logo", description: "Institution Logo", name: "InstitutionLogo" },
+        }) as never);
+      } catch {}
+    }
+    if (logoRuns.length > 0) {
       children.push(new Paragraph({
         alignment: AlignmentType.CENTER,
-        children: [new ImageRun({
-          type: imgType(r.logo),
-          data: dataUrlToUint8(r.logo),
-          transformation: { width: 90, height: 90 },
-          altText: { title: "Institution Logo", description: "Institution Logo", name: "InstitutionLogo" },
-        }) as never],
+        children: logoRuns as never[],
         spacing: { after: 160 },
       }));
-    } catch {}
+    }
   }
 
   children.push(new Paragraph({
     alignment: AlignmentType.CENTER,
     children: [new TextRun({ text: (r.institutionName || "").toUpperCase(), bold: true, size: 40 })],
-    spacing: { after: 180 },
+    spacing: { after: r.department?.trim() ? 80 : 180 },
   }));
+
+  // Department (optional)
+  if (r.department && r.department.trim()) {
+    children.push(new Paragraph({
+      alignment: AlignmentType.CENTER,
+      children: [new TextRun({ text: r.department, size: 24, italics: true })],
+      spacing: { after: 180 },
+    }));
+  }
 
   children.push(new Paragraph({
     alignment: AlignmentType.CENTER,

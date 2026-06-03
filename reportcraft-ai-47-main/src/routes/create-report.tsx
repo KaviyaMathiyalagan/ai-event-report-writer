@@ -25,6 +25,7 @@ const initial: ReportData = {
   organizedBy: "", chiefGuestName: "", chiefGuestDesignation: "", participants: "",
   facultyCoordinators: "", studentCoordinators: "", objective: "", activities: "",
   outcome: "", acknowledgement: "", conclusion: "", photos: [],
+  logos: [],
   generated: { introduction: "", eventRecord: "", conclusion: "" },
   tone: "Formal",
   reportLength: "Medium",
@@ -71,7 +72,8 @@ function CreateReport() {
     const arr = Array.from(files).filter((f) => /image\/(png|jpe?g)/i.test(f.type));
     if (arr.length === 0) { toast.error("Only JPG / PNG images allowed"); return; }
     if (kind === "logo") {
-      const url = await toDataUrl(arr[0]); set("logo", url);
+      const urls = await Promise.all(arr.map(toDataUrl));
+      setData((d) => ({ ...d, logos: [...(d.logos || []), ...urls] }));
     } else {
       const urls = await Promise.all(arr.map(toDataUrl));
       setData((d) => ({ ...d, photos: [...d.photos, ...urls] }));
@@ -84,6 +86,7 @@ function CreateReport() {
   };
 
   const removePhoto = (i: number) => setData((d) => ({ ...d, photos: d.photos.filter((_, idx) => idx !== i) }));
+  const removeLogo = (i: number) => setData((d) => ({ ...d, logos: (d.logos || []).filter((_, idx) => idx !== i) }));
 
   const handleGenerate = async () => {
     const missing: string[] = [];
@@ -91,8 +94,6 @@ function CreateReport() {
     if (!data.eventName.trim()) missing.push("Event Name");
     if (!data.eventDate.trim()) missing.push("Event Date");
     if (!data.venue.trim()) missing.push("Venue");
-    if (!data.department.trim()) missing.push("Department");
-    if (!data.logo) missing.push("Institution Logo");
     if (missing.length) { toast.error(`Required: ${missing.join(", ")}`); return; }
 
     const generated = generateReport(data);
@@ -131,6 +132,8 @@ function CreateReport() {
     toast.success("Copied to clipboard");
   };
 
+  const activeLogos = data.logos && data.logos.length > 0 ? data.logos : (data.logo ? [data.logo] : []);
+
   return (
     <AppShell>
       <div className="max-w-6xl mx-auto space-y-8">
@@ -151,7 +154,7 @@ function CreateReport() {
             </Field>
             <Field label="Event Date *"><Input type="date" value={data.eventDate} onChange={(e) => set("eventDate", e.target.value)} /></Field>
             <Field label="Venue *"><Input value={data.venue} onChange={(e) => set("venue", e.target.value)} placeholder="Seminar Hall, Block A" /></Field>
-            <Field label="Department *"><Input value={data.department} onChange={(e) => set("department", e.target.value)} placeholder="Computer Science & Engineering" /></Field>
+            <Field label="Department"><Input value={data.department} onChange={(e) => set("department", e.target.value)} placeholder="Computer Science & Engineering" /></Field>
             <Field label="Tone">
               <Select value={data.tone} onValueChange={(v) => set("tone", v as ReportTone)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
@@ -214,16 +217,29 @@ function CreateReport() {
           {/* Uploads */}
           <div className="grid md:grid-cols-2 gap-5">
             <div>
-              <Label className="mb-2 block">College Logo</Label>
+              <Label className="mb-2 block">College Logo(s)</Label>
               <button type="button" onClick={() => logoInput.current?.click()}
-                className="w-full border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center hover:border-primary hover:bg-accent/50 transition">
-                {data.logo ? (
-                  <img src={data.logo} alt="logo" className="h-20 object-contain" />
+                className="w-full border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center hover:border-primary hover:bg-accent/50 transition min-h-[100px]">
+                {activeLogos.length > 0 ? (
+                  <div className="flex flex-wrap gap-3 items-center justify-center">
+                    {activeLogos.map((logo, i) => (
+                      <div key={i} className="relative group" onClick={(e) => e.stopPropagation()}>
+                        <img src={logo} alt={`logo-${i}`} className="h-16 object-contain" />
+                        <button
+                          onClick={(e) => { e.stopPropagation(); removeLogo(i); }}
+                          className="absolute -top-1 -right-1 bg-black/60 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                    <span className="text-xs text-muted-foreground mt-1 w-full text-center">Click to add more</span>
+                  </div>
                 ) : (
-                  <><Upload className="w-6 h-6 text-muted-foreground mb-2" /><span className="text-sm">Click to upload logo</span></>
+                  <><Upload className="w-6 h-6 text-muted-foreground mb-2" /><span className="text-sm">Click to upload logo(s)</span><span className="text-xs text-muted-foreground mt-1">Optional — supports multiple logos</span></>
                 )}
               </button>
-              <input ref={logoInput} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => onFiles(e.target.files, "logo")} />
+              <input ref={logoInput} type="file" accept="image/png,image/jpeg" multiple hidden onChange={(e) => onFiles(e.target.files, "logo")} />
             </div>
 
             <div>
@@ -272,11 +288,26 @@ function CreateReport() {
             </div>
 
             <article className="max-w-3xl mx-auto bg-card rounded-xl p-8 md:p-12 border" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
-              {preview.logo && <img src={preview.logo} alt="institution-logo" className="mx-auto h-20 mb-4 object-contain" />}
+              {/* Multi-logo header */}
+              {(() => {
+                const logos = preview.logos && preview.logos.length > 0
+                  ? preview.logos
+                  : preview.logo ? [preview.logo] : [];
+                return logos.length > 0 ? (
+                  <div className="flex flex-wrap items-center justify-center gap-6 mb-4">
+                    {logos.map((logo, i) => (
+                      <img key={i} src={logo} alt={`logo-${i}`} className="h-20 object-contain" />
+                    ))}
+                  </div>
+                ) : null;
+              })()}
+
               <h1 className="text-center text-2xl md:text-3xl font-bold uppercase tracking-wider mb-1">{preview.institutionName}</h1>
-              <p className="text-center text-xs text-muted-foreground mb-4">
-                {preview.department} • {preview.tone || "Formal"} • {preview.reportLength || "Medium"}
-              </p>
+              {(preview.department || preview.tone || preview.reportLength) && (
+                <p className="text-center text-xs text-muted-foreground mb-4">
+                  {[preview.department, preview.tone || "Formal", preview.reportLength || "Medium"].filter(Boolean).join(" • ")}
+                </p>
+              )}
               <h2 className="text-center text-xl md:text-2xl font-bold uppercase tracking-wide mb-2">{preview.eventName}</h2>
               <div className="h-px bg-gradient-to-r from-transparent via-primary to-transparent mb-8" />
 
@@ -314,9 +345,12 @@ function CreateReport() {
               )}
             </article>
 
-            <div className="flex justify-center mt-6">
+            <div className="flex flex-wrap justify-center gap-3 mt-6">
               <Button onClick={() => exportPdf(preview)} size="lg" className="gradient-primary text-primary-foreground shadow-glow">
                 <FileDown className="w-4 h-4 mr-2" /> Download PDF
+              </Button>
+              <Button onClick={() => exportDocx(preview)} size="lg" variant="secondary">
+                <FileType className="w-4 h-4 mr-2" /> Download Word (.docx)
               </Button>
             </div>
           </Card>

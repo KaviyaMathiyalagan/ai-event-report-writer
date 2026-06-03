@@ -1,0 +1,74 @@
+Update the AI Event Report Writer project with ONLY the following changes. Do not modify any UI styling, layouts, authentication, routing, Firebase configuration, report generation logic, or any other existing functionality unless required for these specific changes.
+
+CHANGES REQUIRED:
+
+1. Institution Logo Optional
+
+* Make the Institution Logo field optional.
+* Users should be able to generate reports even if no institution logo is uploaded.
+* If no institution logo is provided, simply omit it from the generated report.
+* Do not show validation errors for missing institution logo.
+
+2. Department Optional
+
+* Make the Department field optional.
+* Users should be able to generate reports without entering a department name.
+* If department is empty, do not display an empty department section in the report.
+
+3. Multiple Logo Support
+
+* Replace the current single-logo upload functionality with multi-logo upload support.
+* Allow users to upload multiple logos.
+* Display all uploaded logos in the generated report.
+* Preserve image quality and aspect ratio.
+* Arrange logos neatly in the report header.
+* Existing single-logo functionality should continue to work if only one logo is uploaded.
+
+4. PDF Download
+
+* Add a "Download PDF" button after report generation.
+* The generated report must be downloadable as a properly formatted PDF.
+* Preserve:
+
+  * Event title
+  * Event details
+  * Generated content
+  * Images
+  * All uploaded logos
+  * Institution information
+  * Department information (if provided)
+* Maintain professional formatting.
+
+5. Word Document Download
+
+* Add a "Download Word (.docx)" button after report generation.
+* Export the complete report as a Microsoft Word document.
+* Preserve:
+
+  * Event title
+  * Event details
+  * Generated content
+  * Images
+  * All uploaded logos
+  * Institution information
+  * Department information (if provided)
+
+IMPORTANT RULES:
+
+* Do NOT modify authentication.
+* Do NOT modify login.
+* Do NOT modify registration.
+* Do NOT modify Firebase.
+* Do NOT modify dashboard layout.
+* Do NOT modify report generation prompts.
+* Do NOT change existing UI design.
+* Do NOT remove any current features.
+* Only implement the five requested features above.
+
+After implementation, provide a summary of:
+
+1. Files modified.
+2. Libraries added (if any).
+3. How PDF download works.
+4. How Word download works.
+5. How multiple logos are handled.
