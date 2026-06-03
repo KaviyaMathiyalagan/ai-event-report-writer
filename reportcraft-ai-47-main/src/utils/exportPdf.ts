@@ -14,12 +14,12 @@ export async function exportPdf(r: ReportData) {
     if (y + h > pageH - margin) { doc.addPage(); y = margin; }
   };
 
-  // Resolve logos: prefer logos[] array, fall back to single logo
+  // Resolve logos
   const logos = r.logos && r.logos.length > 0
     ? r.logos
     : r.logo ? [r.logo] : [];
 
-  // Institution header: logos arranged in a row
+  // Logos in a row
   if (logos.length > 0) {
     const logoH = 28;
     const logoW = 28;
@@ -37,6 +37,7 @@ export async function exportPdf(r: ReportData) {
     y += logoH + 6;
   }
 
+  // Institution name
   doc.setFont("helvetica", "bold");
   doc.setFontSize(18);
   const instLines = doc.splitTextToSize((r.institutionName || "").toUpperCase(), maxW);
@@ -59,13 +60,26 @@ export async function exportPdf(r: ReportData) {
   // Event title
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
-  const title = r.eventName.toUpperCase();
-  const titleLines = doc.splitTextToSize(title, maxW);
+  const titleLines = doc.splitTextToSize(r.eventName.toUpperCase(), maxW);
   titleLines.forEach((line: string) => {
     ensureSpace(8);
     doc.text(line, pageW / 2, y, { align: "center" });
     y += 7;
   });
+
+  // Date(s)
+  const dates = r.eventDates && r.eventDates.filter(Boolean).length > 0
+    ? r.eventDates.filter(Boolean)
+    : r.eventDate ? [r.eventDate] : [];
+  if (dates.length > 0) {
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    ensureSpace(7);
+    const dateStr = dates.map(formatDate).join("  •  ");
+    doc.text(dateStr, pageW / 2, y, { align: "center" });
+    y += 6;
+  }
+
   y += 4;
   doc.setDrawColor(140, 100, 220);
   doc.setLineWidth(0.6);
@@ -109,22 +123,15 @@ export async function exportPdf(r: ReportData) {
       "technical sessions",
       "topics covered",
     ].some((keyword) => heading.includes(keyword));
-    if (includePhotos) {
-      for (const photo of r.photos) {
-        const w = 80; const h = 60;
-        ensureSpace(h + 6);
-        try {
-          const fmt = photo.startsWith("data:image/png") ? "PNG" : "JPEG";
-          doc.addImage(photo, fmt, (pageW - w) / 2, y, w, h);
-        } catch {}
-        y += h + 6;
-      }
+
+    if (includePhotos && r.photos.length > 0) {
+      addPhotosToPdf(doc, r.photos, pageW, pageH, margin, maxW, y, ensureSpace, (newY) => { y = newY; });
     }
   });
 
   // Footer
   const pages = doc.getNumberOfPages();
-  const footerParts = [r.department?.trim(), formatDate(r.eventDate)].filter(Boolean);
+  const footerParts = [r.department?.trim(), dates.map(formatDate).join(", ")].filter(Boolean);
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setFont("helvetica", "italic");
@@ -137,4 +144,57 @@ export async function exportPdf(r: ReportData) {
   }
 
   doc.save(`${r.eventName.replace(/\s+/g, "_")}_Report.pdf`);
+}
+
+function addPhotosToPdf(
+  doc: jsPDF,
+  photos: string[],
+  pageW: number,
+  pageH: number,
+  margin: number,
+  maxW: number,
+  startY: number,
+  ensureSpace: (h: number) => void,
+  setY: (y: number) => void,
+) {
+  let y = startY;
+  const count = photos.length;
+
+  if (count === 1) {
+    // Centered, larger
+    const w = 100; const h = 75;
+    ensureSpace(h + 8);
+    try {
+      const fmt = photos[0].startsWith("data:image/png") ? "PNG" : "JPEG";
+      doc.addImage(photos[0], fmt, (pageW - w) / 2, y, w, h);
+    } catch {}
+    y += h + 8;
+  } else if (count === 2) {
+    // Side by side
+    const w = (maxW - 8) / 2; const h = w * 0.75;
+    ensureSpace(h + 8);
+    for (let i = 0; i < 2; i++) {
+      try {
+        const fmt = photos[i].startsWith("data:image/png") ? "PNG" : "JPEG";
+        doc.addImage(photos[i], fmt, margin + i * (w + 8), y, w, h);
+      } catch {}
+    }
+    y += h + 8;
+  } else {
+    // 2-column grid
+    const w = (maxW - 8) / 2; const h = w * 0.75;
+    for (let i = 0; i < photos.length; i += 2) {
+      ensureSpace(h + 8);
+      const row = photos.slice(i, i + 2);
+      row.forEach((photo, col) => {
+        try {
+          const fmt = photo.startsWith("data:image/png") ? "PNG" : "JPEG";
+          doc.addImage(photo, fmt, margin + col * (w + 8), y, w, h);
+        } catch {}
+      });
+      y += h + 8;
+    }
+  }
+
+  setY(y);
 }

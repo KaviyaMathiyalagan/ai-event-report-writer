@@ -29,7 +29,8 @@ export interface ReportData {
   id: string;
   eventName: string;
   eventType: EventType;
-  eventDate: string;
+  eventDate: string; // legacy single date
+  eventDates?: string[]; // multi-date support
   venue: string;
   department: string;
   institutionName: string;

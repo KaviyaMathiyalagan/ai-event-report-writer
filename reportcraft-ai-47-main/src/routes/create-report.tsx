@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Upload, X, Image as ImageIcon, Wand2, Save, Copy, Download, Pencil, FileType, FileDown } from "lucide-react";
+import { Upload, X, Image as ImageIcon, Wand2, Save, Copy, Download, Pencil, FileType, FileDown, Plus } from "lucide-react";
 import { toast } from "sonner";
 import type { EventType, ReportData, ReportLength, ReportSection, ReportTone } from "@/types/report";
 import { generateReport } from "@/templates";
@@ -26,11 +26,11 @@ const initial: ReportData = {
   facultyCoordinators: "", studentCoordinators: "", objective: "", activities: "",
   outcome: "", acknowledgement: "", conclusion: "", photos: [],
   logos: [],
+  eventDates: [""],
   generated: { introduction: "", eventRecord: "", conclusion: "" },
   tone: "Formal",
   reportLength: "Medium",
   createdAt: Date.now(),
-  // Template-specific fields
   problemStatement: "",
   technologiesUsed: "",
   developmentProcess: "",
@@ -67,6 +67,19 @@ function CreateReport() {
 
   const set = <K extends keyof ReportData>(k: K, v: ReportData[K]) => setData((d) => ({ ...d, [k]: v }));
 
+  // Multi-date helpers
+  const activeDates = data.eventDates && data.eventDates.length > 0 ? data.eventDates : [data.eventDate || ""];
+  const setDate = (i: number, val: string) => {
+    const dates = [...activeDates];
+    dates[i] = val;
+    setData((d) => ({ ...d, eventDates: dates, eventDate: dates[0] || "" }));
+  };
+  const addDate = () => setData((d) => ({ ...d, eventDates: [...activeDates, ""] }));
+  const removeDate = (i: number) => {
+    const dates = activeDates.filter((_, idx) => idx !== i);
+    setData((d) => ({ ...d, eventDates: dates.length ? dates : [""], eventDate: dates[0] || "" }));
+  };
+
   const onFiles = async (files: FileList | null, kind: "logo" | "photos") => {
     if (!files) return;
     const arr = Array.from(files).filter((f) => /image\/(png|jpe?g)/i.test(f.type));
@@ -92,12 +105,21 @@ function CreateReport() {
     const missing: string[] = [];
     if (!data.institutionName.trim()) missing.push("Institution Name");
     if (!data.eventName.trim()) missing.push("Event Name");
-    if (!data.eventDate.trim()) missing.push("Event Date");
+    const filledDates = activeDates.filter((d) => d.trim());
+    if (filledDates.length === 0) missing.push("Event Date");
     if (!data.venue.trim()) missing.push("Venue");
     if (missing.length) { toast.error(`Required: ${missing.join(", ")}`); return; }
 
-    const generated = generateReport(data);
-    const built: ReportData = { ...data, id: data.id || crypto.randomUUID(), generated, createdAt: Date.now() };
+    // Normalise dates: strip blanks, sort chronologically
+    const sortedDates = filledDates.slice().sort();
+    const built: ReportData = {
+      ...data,
+      eventDates: sortedDates,
+      eventDate: sortedDates[0],
+      id: data.id || crypto.randomUUID(),
+      generated: generateReport({ ...data, eventDates: sortedDates, eventDate: sortedDates[0] }),
+      createdAt: Date.now(),
+    };
     setData(built);
     setPreview(built);
     setIsSaving(true);
@@ -152,7 +174,42 @@ function CreateReport() {
                 <SelectContent>{eventTypes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
-            <Field label="Event Date *"><Input type="date" value={data.eventDate} onChange={(e) => set("eventDate", e.target.value)} /></Field>
+
+            {/* Multi-date field */}
+            <div className="space-y-1.5">
+              <Label>Event Date(s) *</Label>
+              <div className="space-y-2">
+                {activeDates.map((d, i) => (
+                  <div key={i} className="flex gap-2 items-center">
+                    <Input
+                      type="date"
+                      value={d}
+                      onChange={(e) => setDate(i, e.target.value)}
+                      className="flex-1"
+                    />
+                    {activeDates.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => removeDate(i)}
+                        className="text-muted-foreground hover:text-destructive transition"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addDate}
+                  className="w-full text-xs"
+                >
+                  <Plus className="w-3 h-3 mr-1" /> Add another date
+                </Button>
+              </div>
+            </div>
+
             <Field label="Venue *"><Input value={data.venue} onChange={(e) => set("venue", e.target.value)} placeholder="Seminar Hall, Block A" /></Field>
             <Field label="Department"><Input value={data.department} onChange={(e) => set("department", e.target.value)} placeholder="Computer Science & Engineering" /></Field>
             <Field label="Tone">
@@ -191,7 +248,6 @@ function CreateReport() {
             <Field label="Conclusion (optional notes)"><Textarea rows={3} value={data.conclusion} onChange={(e) => set("conclusion", e.target.value)} /></Field>
           </div>
 
-          {/* Template-specific fields */}
           {data.eventType === "Hackathon" && (
             <div className="grid md:grid-cols-2 gap-5 animate-fade-in">
               <Field label="Problem Statement / Theme"><Textarea rows={3} value={data.problemStatement || ""} onChange={(e) => set("problemStatement", e.target.value)} placeholder="Describe the problem statement or hackathon theme..." /></Field>
@@ -309,6 +365,22 @@ function CreateReport() {
                 </p>
               )}
               <h2 className="text-center text-xl md:text-2xl font-bold uppercase tracking-wide mb-2">{preview.eventName}</h2>
+
+              {/* Date(s) display */}
+              {(() => {
+                const dates = preview.eventDates && preview.eventDates.filter(Boolean).length > 0
+                  ? preview.eventDates.filter(Boolean)
+                  : preview.eventDate ? [preview.eventDate] : [];
+                if (dates.length === 0) return null;
+                return (
+                  <p className="text-center text-sm text-muted-foreground mb-2">
+                    {dates.length === 1
+                      ? formatDisplayDate(dates[0])
+                      : dates.map(formatDisplayDate).join(" • ")}
+                  </p>
+                );
+              })()}
+
               <div className="h-px bg-gradient-to-r from-transparent via-primary to-transparent mb-8" />
 
               {(preview.generated.sections && preview.generated.sections.length > 0 ? preview.generated.sections : defaultSections(preview)).map((section, index) => (
@@ -336,13 +408,8 @@ function CreateReport() {
                 />
               ))}
 
-              {preview.photos.length > 0 && (
-                <div className="flex flex-col items-center gap-4 my-4">
-                  {preview.photos.map((p, i) => (
-                    <img key={i} src={p} alt={`event-${i}`} className="object-cover rounded shadow" style={{ width: "8cm", height: "6cm" }} />
-                  ))}
-                </div>
-              )}
+              {/* Smart photo layout */}
+              <PhotoGrid photos={preview.photos} />
             </article>
 
             <div className="flex flex-wrap justify-center gap-3 mt-6">
@@ -357,6 +424,38 @@ function CreateReport() {
         )}
       </div>
     </AppShell>
+  );
+}
+
+/** Smart photo grid based on count */
+function PhotoGrid({ photos }: { photos: string[] }) {
+  if (photos.length === 0) return null;
+
+  if (photos.length === 1) {
+    return (
+      <div className="flex justify-center my-6">
+        <img src={photos[0]} alt="event-0" className="rounded shadow object-contain max-h-72 max-w-full" />
+      </div>
+    );
+  }
+
+  if (photos.length === 2) {
+    return (
+      <div className="grid grid-cols-2 gap-4 my-6">
+        {photos.map((p, i) => (
+          <img key={i} src={p} alt={`event-${i}`} className="rounded shadow object-cover w-full aspect-[4/3]" />
+        ))}
+      </div>
+    );
+  }
+
+  // 3+: 2-column grid, wrapping
+  return (
+    <div className="grid grid-cols-2 gap-4 my-6">
+      {photos.map((p, i) => (
+        <img key={i} src={p} alt={`event-${i}`} className="rounded shadow object-cover w-full aspect-[4/3]" />
+      ))}
+    </div>
   );
 }
 
@@ -386,6 +485,15 @@ function defaultSections(report: ReportData): ReportSection[] {
     { id: "event-record", heading: "Event Record", body: report.generated.eventRecord },
     { id: "conclusion", heading: "Conclusion", body: report.generated.conclusion },
   ];
+}
+
+function formatDisplayDate(iso: string): string {
+  if (!iso) return "";
+  try {
+    return new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  } catch {
+    return iso;
+  }
 }
 
 function toDataUrl(file: File): Promise<string> {

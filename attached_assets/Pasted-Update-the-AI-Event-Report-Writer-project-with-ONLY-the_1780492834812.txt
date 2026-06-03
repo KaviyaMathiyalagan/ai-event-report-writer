@@ -1,0 +1,80 @@
+Update the AI Event Report Writer project with ONLY the following changes. Do not modify authentication, Firebase, report generation logic, dashboard layout, styling, PDF export, Word export, logo functionality, or any other existing feature unless required for these specific changes.
+
+CHANGES REQUIRED:
+
+1. Multiple Event Dates Support
+
+* Replace the current single date field with support for one or multiple event dates.
+* Users should be able to:
+
+  * Add a single date.
+  * Add multiple dates.
+  * Dynamically add or remove dates.
+* Store all selected dates and include them in the generated report.
+* In the generated report:
+
+  * If only one date is provided, display it normally.
+  * If multiple dates are provided, display all dates clearly in chronological order.
+
+2. Intelligent Event Photo Layout
+   Improve the report image layout based on the number of uploaded photos.
+
+A. Single Photo
+
+* If only one photo is uploaded:
+
+  * Display it centered in the report.
+  * Maintain proper aspect ratio.
+  * Use an appropriate professional size.
+  * Avoid stretching or distortion.
+
+B. Two Photos
+
+* If two photos are uploaded:
+
+  * Display them side-by-side (parallel layout).
+  * Both images should have equal size.
+  * Maintain aspect ratio.
+
+C. Three or More Photos
+
+* If three or more photos are uploaded:
+
+  * Arrange images in a clean parallel grid layout.
+  * Automatically wrap to the next row when needed.
+  * Keep all images aligned consistently.
+  * Maintain the current image sizing standards used by the website.
+  * Avoid oversized or distorted images.
+
+3. PDF Export Update
+
+* Ensure the new image layouts are preserved in downloaded PDFs.
+* Ensure multiple event dates are included correctly in the PDF.
+
+4. Word Export Update
+
+* Ensure the new image layouts are preserved in downloaded Word documents.
+* Ensure multiple event dates are included correctly in the Word document.
+
+IMPORTANT RULES:
+
+* Do NOT modify login functionality.
+* Do NOT modify registration functionality.
+* Do NOT modify Firebase configuration.
+* Do NOT modify report templates.
+* Do NOT modify existing logo upload functionality.
+* Do NOT modify dashboard UI.
+* Do NOT change website styling.
+* Do NOT remove any existing feature.
+* Implement ONLY the changes listed above.
+
+After implementation provide:
+
+1. Files modified.
+2. How multiple dates are stored and displayed.
+3. How image layouts work for:
+
+   * 1 image
+   * 2 images
+   * 3+ images
+4. Confirmation that PDF and Word exports support the new layouts.
