@@ -294,7 +294,7 @@ function CreateReport() {
                 ) : (
                   <><Upload className="w-6 h-6 text-muted-foreground mb-2" /><span className="text-sm">Click to upload logo(s)</span><span className="text-xs text-muted-foreground mt-1">Optional — supports multiple logos</span></>
                 )}
-              </button>
+              </div>
               <input ref={logoInput} type="file" accept="image/png,image/jpeg" multiple hidden onChange={(e) => onFiles(e.target.files, "logo")} />
             </div>
 
