@@ -6,7 +6,8 @@ export type EventType =
   | "Symposium"
   | "Hackathon"
   | "Cultural Event"
-  | "Sports Event";
+  | "Sports Event"
+  | "Project Report";
 
 export interface ReportSection {
   id: string;

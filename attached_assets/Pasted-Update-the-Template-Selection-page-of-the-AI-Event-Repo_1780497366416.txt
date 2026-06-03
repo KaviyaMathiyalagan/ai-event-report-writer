@@ -1,0 +1,232 @@
+Update the Template Selection page of the AI Event Report Writer project.
+
+IMPORTANT:
+
+* Do NOT modify authentication.
+* Do NOT modify Firebase.
+* Do NOT modify dashboard functionality.
+* Do NOT modify PDF export.
+* Do NOT modify Word export.
+* Do NOT modify report history.
+* Do NOT modify image upload functionality.
+* Do NOT modify logo upload functionality.
+* Do NOT modify any existing report generation logic except to support the new Project Report template.
+* Only implement the changes listed below.
+
+==================================================
+
+1. REPLACE TEMPLATE DROPDOWN WITH TEMPLATE CARDS
+   ==================================================
+
+Replace the current template dropdown with modern responsive Template Cards.
+
+Each card should contain:
+
+* Icon
+* Template Name
+* Short Description
+* Selected state
+
+Templates:
+
+1. Seminar
+   📖
+   "Technical presentation or knowledge sharing session"
+
+2. Webinar
+   💻
+   "Online learning and interaction session"
+
+3. Workshop
+   🛠️
+   "Hands-on practical learning experience"
+
+4. Guest Lecture
+   🎤
+   "Expert knowledge sharing session"
+
+5. Symposium
+   🎓
+   "Academic and technical event"
+
+6. Hackathon
+   🏆
+   "Innovation and problem-solving competition"
+
+7. Cultural Event
+   🎭
+   "Arts, cultural activities and performances"
+
+8. Sports Event
+   🏅
+   "Sports competitions and athletic activities"
+
+9. Project Report
+   📁
+   "Academic or technical project documentation"
+
+==================================================
+2. TEMPLATE CARD BEHAVIOR
+=========================
+
+When a card is clicked:
+
+* Card becomes highlighted.
+
+* Show a border and shadow.
+
+* Display:
+  ✓ Selected
+
+* Store the selected template exactly like the current template selection system.
+
+* Existing AI report generation must continue to work.
+
+* Existing exports must continue to work.
+
+==================================================
+3. RESPONSIVE LAYOUT
+====================
+
+Desktop:
+
+* 3 cards per row
+
+Tablet:
+
+* 2 cards per row
+
+Mobile:
+
+* 1 card per row
+
+Add:
+
+* Hover animation
+* Smooth transitions
+* Modern professional card design
+
+==================================================
+4. NEW TEMPLATE:
+PROJECT REPORT
+==============
+
+Add a new report template called:
+
+Project Report
+
+Template headings:
+
+1. Introduction
+
+2. System Design / Architecture
+
+3. Implementation
+
+4. Testing and Results
+
+5. Conclusion and Future Enhancements
+
+==================================================
+5. TEMPLATE CONTENT STRUCTURE
+=============================
+
+Seminar:
+
+* Introduction
+* Objectives of the Seminar
+* Working Principle / Methodology
+* Advantages and Applications
+* Conclusion
+
+Webinar:
+
+* Introduction
+* About the Webinar
+* Key Learnings / Topics Covered
+* Benefits and Outcomes
+* Conclusion
+
+Workshop:
+
+* Introduction
+* Objectives of the Workshop
+* Activities / Sessions Conducted
+* Skills and Knowledge Gained
+* Conclusion
+
+Guest Lecture:
+
+* Introduction
+* About the Guest Speaker
+* Topics Covered in the Lecture
+* Key Takeaways / Learning Outcomes
+* Conclusion
+
+Symposium:
+
+* Introduction
+* Objectives of the Symposium
+* Technical Sessions / Events Conducted
+* Key Highlights and Learning Outcomes
+* Conclusion
+
+Hackathon:
+
+* Introduction
+* Problem Statement / Theme
+* Project Development Process
+* Technologies Used and Outcomes
+* Conclusion
+
+Cultural Event:
+
+* Introduction
+* Objectives of the Cultural Event
+* Events and Performances Conducted
+* Highlights and Participation
+* Conclusion
+
+Sports Event:
+
+* Introduction
+* Objectives of the Sports Event
+* Games and Competitions Conducted
+* Winners and Event Highlights
+* Conclusion
+
+Project Report:
+
+* Introduction
+* System Design / Architecture
+* Implementation
+* Testing and Results
+* Conclusion and Future Enhancements
+
+==================================================
+6. SCALABLE IMPLEMENTATION
+==========================
+
+Create a central template configuration array/object.
+
+Each template should contain:
+
+* id
+* name
+* icon
+* description
+* report headings
+
+Future templates should be added by editing only this configuration.
+
+==================================================
+7. AFTER IMPLEMENTATION
+=======================
+
+Provide:
+
+1. Files modified.
+2. Template card component created.
+3. Template configuration structure.
+4. How to add future templates.
+5. Confirmation that all existing features remain unchanged.

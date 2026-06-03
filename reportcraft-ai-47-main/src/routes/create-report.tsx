@@ -17,7 +17,7 @@ import { saveReport } from "@/utils/storage";
 import { exportPdf } from "@/utils/exportPdf";
 import { exportDocx } from "@/utils/exportDocx";
 
-const eventTypes: EventType[] = ["Workshop", "Seminar", "Webinar", "Guest Lecture", "Symposium", "Hackathon", "Cultural Event", "Sports Event"];
+const eventTypes: EventType[] = ["Workshop", "Seminar", "Webinar", "Guest Lecture", "Symposium", "Hackathon", "Cultural Event", "Sports Event", "Project Report"];
 
 const initial: ReportData = {
   id: "", eventName: "", eventType: "Workshop", eventDate: "", venue: "", department: "",
@@ -274,8 +274,8 @@ function CreateReport() {
           <div className="grid md:grid-cols-2 gap-5">
             <div>
               <Label className="mb-2 block">College Logo(s)</Label>
-              <button type="button" onClick={() => logoInput.current?.click()}
-                className="w-full border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center hover:border-primary hover:bg-accent/50 transition min-h-[100px]">
+              <div role="button" tabIndex={0} onClick={() => logoInput.current?.click()} onKeyDown={(e) => e.key === "Enter" && logoInput.current?.click()}
+                className="w-full border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-accent/50 transition min-h-[100px]">
                 {activeLogos.length > 0 ? (
                   <div className="flex flex-wrap gap-3 items-center justify-center">
                     {activeLogos.map((logo, i) => (

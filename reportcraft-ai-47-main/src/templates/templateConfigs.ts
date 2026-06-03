@@ -293,6 +293,37 @@ const templateConfigs: Record<EventType, TemplateConfig> = {
       },
     ],
   },
+  "Project Report": {
+    eventType: "Project Report",
+    prompt: "Write in a precise technical documentation style. Focus on system architecture, implementation details, test outcomes, and forward-looking enhancements.",
+    sections: [
+      {
+        id: "introduction",
+        heading: "Introduction",
+        build: (d) => generateExpandedIntroduction(d, "Project Report"),
+      },
+      {
+        id: "system-design",
+        heading: "System Design / Architecture",
+        build: (d) => generateExpandedObjectives(d, "Project Report"),
+      },
+      {
+        id: "implementation",
+        heading: "Implementation",
+        build: (d) => generateExpandedActivities(d, "Project Report"),
+      },
+      {
+        id: "testing-results",
+        heading: "Testing and Results",
+        build: (d) => generateExpandedOutcomes(d, "Project Report"),
+      },
+      {
+        id: "conclusion-future",
+        heading: "Conclusion and Future Enhancements",
+        build: (d) => generateExpandedConclusion(d, "Project Report"),
+      },
+    ],
+  },
 };
 
 export function getTemplateConfig(eventType: EventType): TemplateConfig {
